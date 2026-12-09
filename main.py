@@ -254,21 +254,14 @@ def main():
         N = nums[i]
         W = nums[i + 1]
         i += 2
-        items = []
-        sumw = 0
-        sumv = 0
-        maxw = 0
-        for _ in range(N):
-            w = nums[i]
-            v = nums[i + 1]
-            i += 2
-            if w <= W and v:
-                items.append((w, v))
-                sumw += w
-                sumv += v
-                if w > maxw:
-                    maxw = w
-        out.append(str(solve_case(items, W, sumw, sumv, maxw)))
+        seg = nums[i:i + 2 * N]
+        i += 2 * N
+        items = [(w, v) for w, v in zip(seg[0::2], seg[1::2]) if w <= W and v]
+        if items:
+            ws, vs = zip(*items)
+            out.append(str(solve_case(items, W, sum(ws), sum(vs), max(ws))))
+        else:
+            out.append("0")
     os.makedirs("/output", exist_ok=True)
     with open("/output/" + name[:-3] + ".out", "w") as fh:
         fh.write("\n".join(out) + "\n")
