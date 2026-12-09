@@ -46,37 +46,25 @@ def dp_val(items, W, sumv, maxw):
 def mitm(items, W):
     from bisect import bisect_right
 
-    n = len(items)
-    h = n // 2
-    a = items[:h]
-    b = items[h:]
-    ws = [0]
-    vs = [0]
-    for w, v in b:
-        add = [(x + w, y + v) for x, y in zip(ws, vs) if x + w <= W]
-        if add:
-            ws.extend(p[0] for p in add)
-            vs.extend(p[1] for p in add)
-    pairs = sorted(zip(ws, vs))
+    h = len(items) // 2
+    ps = [(0, 0)]
+    for w, v in items[h:]:
+        ps += [(x + w, y + v) for x, y in ps if x + w <= W]
+    ps.sort()
     bw = []
     bv = []
     best = -1
-    for w, v in pairs:
+    for w, v in ps:
         if v > best:
             bw.append(w)
             bv.append(v)
             best = v
-    ws = [0]
-    vs = [0]
-    for w, v in a:
-        add = [(x + w, y + v) for x, y in zip(ws, vs) if x + w <= W]
-        if add:
-            ws.extend(p[0] for p in add)
-            vs.extend(p[1] for p in add)
+    ps = [(0, 0)]
+    for w, v in items[:h]:
+        ps += [(x + w, y + v) for x, y in ps if x + w <= W]
     ans = 0
-    for x, y in zip(ws, vs):
-        j = bisect_right(bw, W - x) - 1
-        t = y + bv[j]
+    for x, y in ps:
+        t = y + bv[bisect_right(bw, W - x) - 1]
         if t > ans:
             ans = t
     return ans
@@ -211,9 +199,9 @@ def solve_case(items, W, sumw, sumv, maxw):
     if n == 1:
         return items[0][1]
     base = 0
-    # Bound fixing pays off when the direct DP would be big; repeat while
-    # the core keeps shrinking.
-    while n > 34 and min(n * W, n * sumv) > 200000:
+    # Bound fixing pays off when neither DP is cheap; repeat while the
+    # core keeps shrinking. Also shrinks MITM-sized cores before splitting.
+    while n > 20 and min(n * W, n * sumv) > 200000:
         got = fix_core(items, W)
         if got is None:
             break
